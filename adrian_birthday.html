@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday, Adrian</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #000;
+    color: #fff;
+    font-family: 'Space Mono', monospace;
+    overflow: hidden;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    body { cursor: none; }
+    #cursor { display: block; }
+  }
+
+  #grain {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 100;
+    opacity: 0.045;
+  }
+
+  #scanlines {
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.08) 2px,
+      rgba(0,0,0,0.08) 4px
+    );
+    pointer-events: none;
+    z-index: 99;
+  }
+
+  #confetti-canvas {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 10;
+  }
+
+  #cursor {
+    display: none;
+    position: fixed;
+    width: 12px;
+    height: 12px;
+    background: white;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    mix-blend-mode: difference;
+    transition: transform 0.1s ease;
+  }
+
+  #main {
+    position: relative;
+    z-index: 50;
+    height: 100vh;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(1rem, 5vw, 2rem);
+    text-align: center;
+  }
+
+  .line { overflow: hidden; }
+
+  #date-line {
+    font-family: 'Space Mono', monospace;
+    font-size: clamp(9px, 2.5vw, 13px);
+    letter-spacing: 0.35em;
+    color: #666;
+    margin-bottom: clamp(1rem, 4vh, 2.5rem);
+    opacity: 0;
+    transform: translateY(20px);
+    animation: fadeUp 0.8s ease forwards 0.3s;
+    text-transform: uppercase;
+  }
+
+  #label {
+    font-family: 'Space Mono', monospace;
+    font-size: clamp(8px, 2vw, 11px);
+    letter-spacing: 0.5em;
+    color: #555;
+    text-transform: uppercase;
+    opacity: 0;
+    transform: translateY(20px);
+    animation: fadeUp 0.8s ease forwards 0.8s;
+    margin-bottom: clamp(0.2rem, 1vh, 0.5rem);
+  }
+
+  #hb-line {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(52px, 14vw, 160px);
+    color: white;
+    letter-spacing: 0.04em;
+    line-height: 0.9;
+    opacity: 0;
+    transform: translateY(40px) scaleX(0.92);
+    animation: revealBig 1s cubic-bezier(0.16, 1, 0.3, 1) forwards 1.4s;
+    position: relative;
+    white-space: nowrap;
+  }
+
+  #name-line {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(15px, 4.5vw, 52px);
+    font-style: italic;
+    color: white;
+    letter-spacing: 0.06em;
+    opacity: 0;
+    animation: glitchIn 0.6s ease forwards 2.6s;
+    margin-top: clamp(0.2rem, 0.8vh, 0.4rem);
+    margin-bottom: clamp(0.2rem, 0.8vh, 0.4rem);
+    position: relative;
+    white-space: nowrap;
+  }
+
+  #name-line::before,
+  #name-line::after {
+    content: attr(data-text);
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    font-family: inherit;
+    font-size: inherit;
+    font-style: inherit;
+    letter-spacing: inherit;
+    opacity: 0;
+  }
+
+  #name-line.glitch::before {
+    color: #fff;
+    clip-path: polygon(0 0, 100% 0, 100% 35%, 0 35%);
+    animation: glitchTop 0.3s ease infinite alternate;
+  }
+  #name-line.glitch::after {
+    color: #fff;
+    clip-path: polygon(0 65%, 100% 65%, 100% 100%, 0 100%);
+    animation: glitchBot 0.3s ease infinite alternate-reverse;
+  }
+
+  #divider {
+    width: 0;
+    height: 1px;
+    background: #fff;
+    margin: clamp(0.8rem, 2.5vh, 1.5rem) auto;
+    animation: expandLine 0.8s ease forwards 3.2s;
+    max-width: 240px;
+  }
+
+  #age-wrapper {
+    position: relative;
+    opacity: 0;
+    animation: fadeUp 1s ease forwards 3.6s;
+  }
+
+  #age-inner {
+    position: relative;
+    display: inline-block;
+    padding: clamp(0.4rem, 1.5vh, 1rem) clamp(1.5rem, 5vw, 3rem);
+  }
+
+  #age {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(80px, 28vw, 280px);
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(255,255,255,0.15);
+    letter-spacing: -0.02em;
+    line-height: 0.85;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    user-select: none;
+    z-index: -1;
+  }
+
+  #years-label {
+    font-family: 'Space Mono', monospace;
+    font-size: clamp(8px, 2vw, 11px);
+    letter-spacing: 0.5em;
+    color: #777;
+    text-transform: uppercase;
+  }
+
+  #age-label {
+    font-family: 'Space Mono', monospace;
+    font-size: clamp(8px, 2vw, 11px);
+    letter-spacing: 0.4em;
+    color: #555;
+    text-transform: uppercase;
+    opacity: 0;
+    animation: fadeUp 0.8s ease forwards 4.2s;
+    margin-top: clamp(0.3rem, 1vh, 0.5rem);
+    padding: 0 1rem;
+    white-space: nowrap;
+  }
+
+  #footer {
+    position: fixed;
+    bottom: clamp(0.8rem, 2.5vh, 2rem);
+    left: 0; right: 0;
+    text-align: center;
+    font-family: 'Space Mono', monospace;
+    font-size: clamp(7px, 1.8vw, 10px);
+    letter-spacing: 0.25em;
+    color: #333;
+    text-transform: uppercase;
+    opacity: 0;
+    animation: fadeUp 0.8s ease forwards 4.8s;
+    z-index: 50;
+    padding: 0 1rem;
+  }
+
+  .bracket-left, .bracket-right {
+    position: fixed;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 2px;
+    height: 0;
+    background: #1a1a1a;
+    z-index: 50;
+    animation: expandBracket 1.2s ease forwards 0.5s;
+  }
+  .bracket-left { left: clamp(0.8rem, 3vw, 3rem); }
+  .bracket-right { right: clamp(0.8rem, 3vw, 3rem); }
+
+  .corner {
+    position: fixed;
+    width: clamp(12px, 2vw, 20px);
+    height: clamp(12px, 2vw, 20px);
+    border-color: #222;
+    border-style: solid;
+    opacity: 0;
+    animation: fadeIn 0.5s ease forwards 1s;
+    z-index: 50;
+  }
+  .corner.tl { top: clamp(0.8rem, 2vw, 1.5rem); left: clamp(0.8rem, 2vw, 1.5rem); border-width: 1px 0 0 1px; }
+  .corner.tr { top: clamp(0.8rem, 2vw, 1.5rem); right: clamp(0.8rem, 2vw, 1.5rem); border-width: 1px 1px 0 0; }
+  .corner.bl { bottom: clamp(0.8rem, 2vw, 1.5rem); left: clamp(0.8rem, 2vw, 1.5rem); border-width: 0 0 1px 1px; }
+  .corner.br { bottom: clamp(0.8rem, 2vw, 1.5rem); right: clamp(0.8rem, 2vw, 1.5rem); border-width: 0 1px 1px 0; }
+
+  @keyframes fadeUp {
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    to { opacity: 1; }
+  }
+  @keyframes revealBig {
+    to { opacity: 1; transform: translateY(0) scaleX(1); }
+  }
+  @keyframes glitchIn {
+    0% { opacity: 0; transform: translateX(-8px) skewX(-3deg); }
+    40% { opacity: 1; transform: translateX(4px) skewX(1deg); }
+    70% { transform: translateX(-2px) skewX(-0.5deg); }
+    100% { opacity: 1; transform: translateX(0) skewX(0); }
+  }
+  @keyframes expandLine {
+    to { width: 100%; }
+  }
+  @keyframes expandBracket {
+    to { height: 60vh; }
+  }
+  @keyframes glitchTop {
+    0%  { transform: translateX(-3px); opacity: 0.8; }
+    100%{ transform: translateX(3px);  opacity: 0.6; }
+  }
+  @keyframes glitchBot {
+    0%  { transform: translateX(3px);  opacity: 0.7; }
+    100%{ transform: translateX(-3px); opacity: 0.5; }
+  }
+
+  #hb-line .char {
+    display: inline-block;
+    animation: charPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+
+  @media (max-width: 480px) {
+    .bracket-left, .bracket-right { display: none; }
+    #age-label { letter-spacing: 0.2em; }
+    #footer { letter-spacing: 0.15em; }
+  }
+
+  @media (max-height: 640px) {
+    #date-line { margin-bottom: 0.6rem; }
+    #divider { margin: 0.5rem auto; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="grain"></canvas>
+<div id="scanlines"></div>
+<canvas id="confetti-canvas"></canvas>
+<div id="cursor"></div>
+
+<div class="corner tl"></div>
+<div class="corner tr"></div>
+<div class="corner bl"></div>
+<div class="corner br"></div>
+<div class="bracket-left"></div>
+<div class="bracket-right"></div>
+
+<div id="main">
+  <div id="date-line">April 11, 2026</div>
+  <div id="label">A celebration for</div>
+
+  <div id="hb-line">Happy Birthday</div>
+
+  <div id="name-line" data-text="Adrian I. Villacorta">Adrian I. Villacorta</div>
+  <div id="divider"></div>
+  <div id="age-wrapper">
+    <div id="age-inner">
+      <span id="age">28</span>
+      <div id="years-label">Years</div>
+    </div>
+  </div>
+  <div id="age-label">of being absolutely legendary</div>
+</div>
+
+<div id="footer">
+  born to stand out &nbsp;·&nbsp; april 11, 1998 – forever
+</div>
+
+<script>
+const cursor = document.getElementById('cursor');
+document.addEventListener('mousemove', e => {
+  cursor.style.left = e.clientX + 'px';
+  cursor.style.top = e.clientY + 'px';
+});
+document.addEventListener('mousedown', () => cursor.style.transform = 'translate(-50%,-50%) scale(2.5)');
+document.addEventListener('mouseup', () => cursor.style.transform = 'translate(-50%,-50%) scale(1)');
+
+/* GRAIN */
+(function() {
+  const c = document.getElementById('grain');
+  const ctx = c.getContext('2d');
+  function resize() { c.width = innerWidth; c.height = innerHeight; }
+  resize(); window.addEventListener('resize', resize);
+  function drawGrain() {
+    const d = ctx.createImageData(c.width, c.height);
+    const b = d.data;
+    for (let i = 0; i < b.length; i += 4) {
+      const v = Math.random() * 255 | 0;
+      b[i] = b[i+1] = b[i+2] = v; b[i+3] = 255;
+    }
+    ctx.putImageData(d, 0, 0);
+    requestAnimationFrame(drawGrain);
+  }
+  drawGrain();
+})();
+
+/* CONFETTI */
+(function() {
+  const c = document.getElementById('confetti-canvas');
+  const ctx = c.getContext('2d');
+  function resize() { c.width = innerWidth; c.height = innerHeight; }
+  resize(); window.addEventListener('resize', resize);
+
+  const pieces = [];
+  const palette = ['#ffffff', '#cccccc', '#aaaaaa', '#888888', '#555555', '#ffffff', '#ffffff'];
+
+  function spawn() {
+    for (let i = 0; i < 8; i++) {
+      pieces.push({
+        x: Math.random() * c.width,
+        y: -20,
+        vx: (Math.random() - 0.5) * 1.5,
+        vy: Math.random() * 2 + 1,
+        size: Math.random() * 5 + 2,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.12,
+        color: palette[Math.floor(Math.random() * palette.length)],
+        shape: Math.random() > 0.5 ? 'rect' : 'circle',
+        opacity: Math.random() * 0.6 + 0.3,
+        wobble: Math.random() * Math.PI * 2,
+        wobbleSpeed: Math.random() * 0.05 + 0.01
+      });
+    }
+  }
+
+  let spawnCount = 0;
+  const startDelay = 3500;
+
+  function draw(ts) {
+    ctx.clearRect(0, 0, c.width, c.height);
+    if (ts > startDelay) {
+      if (spawnCount < 60) { spawn(); spawnCount++; }
+      else if (spawnCount < 200 && Math.random() < 0.3) spawn();
+    }
+    for (let i = pieces.length - 1; i >= 0; i--) {
+      const p = pieces[i];
+      p.wobble += p.wobbleSpeed;
+      p.x += p.vx + Math.sin(p.wobble) * 0.4;
+      p.y += p.vy;
+      p.rot += p.vrot;
+      if (p.y > c.height + 30) { pieces.splice(i, 1); continue; }
+      ctx.save();
+      ctx.globalAlpha = p.opacity;
+      ctx.fillStyle = p.color;
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      if (p.shape === 'rect') {
+        ctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.6);
+      } else {
+        ctx.beginPath(); ctx.arc(0, 0, p.size / 2, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    }
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+})();
+
+/* GLITCH on name after reveal */
+setTimeout(() => {
+  const n = document.getElementById('name-line');
+  n.classList.add('glitch');
+  setTimeout(() => n.classList.remove('glitch'), 800);
+  setInterval(() => {
+    n.classList.add('glitch');
+    setTimeout(() => n.classList.remove('glitch'), 300 + Math.random() * 300);
+  }, 4000 + Math.random() * 3000);
+}, 3200);
+
+/* CHAR STAGGER on hb-line */
+(function() {
+  const el = document.getElementById('hb-line');
+  const text = el.textContent;
+  el.textContent = '';
+  [...text].forEach((ch, i) => {
+    const s = document.createElement('span');
+    s.className = 'char';
+    s.textContent = ch === ' ' ? '\u00A0' : ch;
+    s.style.animationDelay = (1.4 + i * 0.045) + 's';
+    el.appendChild(s);
+  });
+})();
+
+/* PULSE RING on age */
+(function() {
+  const wrapper = document.getElementById('age-wrapper');
+  function pulse() {
+    const ring = document.createElement('div');
+    ring.style.cssText = `position:absolute;inset:-20px;border:1px solid rgba(255,255,255,0.15);border-radius:0;pointer-events:none;animation:pulseOut 1.6s ease forwards;`;
+    wrapper.style.position = 'relative';
+    wrapper.appendChild(ring);
+    setTimeout(() => ring.remove(), 1600);
+  }
+  const style = document.createElement('style');
+  style.textContent = `@keyframes pulseOut{0%{transform:scale(0.8);opacity:0.5}100%{transform:scale(1.6);opacity:0}}`;
+  document.head.appendChild(style);
+  setTimeout(() => {
+    pulse();
+    setInterval(pulse, 2200);
+  }, 4200);
+})();
+</script>
+</body>
+</html>
